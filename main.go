@@ -47,10 +47,26 @@ func getMyIP(recordType string) (net.IP, error) {
 	return nil, fmt.Errorf("no address found")
 }
 
+func readAPIToken(tokenFile string) (string, error) {
+	if tokenFile == "" {
+		return "", fmt.Errorf("-api-token-file is required")
+	}
+	data, err := os.ReadFile(tokenFile)
+	if err != nil {
+		return "", fmt.Errorf("could not read API token file %q: %w", tokenFile, err)
+	}
+	token := strings.TrimSpace(string(data))
+	if token == "" {
+		return "", fmt.Errorf("API token file %q is empty", tokenFile)
+	}
+	return token, nil
+}
+
 func main() {
 	ctx := context.Background()
 
 	domain := flag.String("dns-domain", "", "Domain to update")
+	apiTokenFile := flag.String("api-token-file", "", "Path to file containing Cloudflare API token")
 	flag.Parse()
 
 	parts := strings.Split(*domain, ".")
@@ -61,9 +77,9 @@ func main() {
 	subdomain := strings.Join(parts[:len(parts)-2], ".")
 	slog.Info("parsed domain", "zone", zone, "subdomain", subdomain)
 
-	apiToken := os.Getenv("CLOUDFLARE_API_TOKEN")
-	if apiToken == "" {
-		log.Fatal("CLOUDFLARE_API_TOKEN env var is missing")
+	apiToken, err := readAPIToken(*apiTokenFile)
+	if err != nil {
+		log.Fatal(err)
 	}
 	provider := cloudflare.Provider{APIToken: apiToken}
 

@@ -5,6 +5,5 @@ Fetch current ip addresses and update a record in cloudflare with them. Addresse
 Run it with
 
 ```shell
-export CLOUDFLARE_API_TOKEN=<my-token>
-go run . -dns-domain mysubdomain.example.com
+go run . -dns-domain mysubdomain.example.com -api-token-file /path/to/token
 ```
